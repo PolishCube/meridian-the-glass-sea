@@ -1,0 +1,1 @@
+const images = ['./art/coil.webp', './art/key.webp', './art/lumen.webp', './art/nia.webp', './art/pip-happy.webp', './art/pip.webp', './art/ship.webp', './art/sky.webp', './art/tess-worried.webp', './art/tess.webp', './art/tool.webp'];
