@@ -16,6 +16,8 @@ Use the blue x and gold y controls to find one pair that matches both readings. 
 
 After the rescue, open **See how the equations worked** for Nia’s illustrated explanation. Replay the ending from any site. The notebook keeps the original checks and the opening film.
 
+To start over, open **Map** or **Settings**, tap **Reset progress**, then **Reset and restart**. This clears only The Glass Sea's progress here. Your settings and other saves stay the same.
+
 ## Local development
 
 Serve this directory on localhost with a static server. The game uses browser modules and a service worker. There is no build step. Update the cache version in `sw.js` when releasing a change.

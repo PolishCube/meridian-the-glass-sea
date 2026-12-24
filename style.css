@@ -91,6 +91,7 @@ article p,.item p{margin-top:6px;font-size:15px;font-weight:400}
 article small,.map small,.equation{color:var(--mint)}
 .tip img{width:64px}
 .danger{color:#ffb4a2}
+.controls .danger{flex:none}
 .map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
 .map button{flex-direction:column;align-items:stretch;text-align:left;padding:8px;justify-content:flex-start}
 .map img{width:100%;aspect-ratio:800/440;border-radius:6px}

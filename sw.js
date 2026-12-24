@@ -1,6 +1,6 @@
 importScripts('./art.js');
 const prefix = 'meridian-glass-sea-';
-const version = prefix + '1';
+const version = prefix + '2';
 const shell = ['./', './index.html', './manifest.webmanifest', './style.css', './game.js', './story.js',
   './film.js', './scenes.js', './bench.js', './mission.js', './art.js', './icon-180.png', './icon-192.png', './icon-512.png', ...images];
 self.addEventListener('install', event => {

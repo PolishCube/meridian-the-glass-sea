@@ -155,7 +155,8 @@ function modal(title,html){
 }
 function map(){
   const g=route(state);
-  modal('Sea map',`<p>Choose an open site. Clear the forest and the mill in either order.</p><div class="map">${rooms.map(r=>{
+  modal('Sea map',`<div class="controls"><p>Clear the forest and the mill in either order.</p>${button('restart','Reset progress','danger')}</div>
+    <div class="map">${rooms.map(r=>{
     const status=g.done(r)?'Restored':g.open(r)?r.goal:'Needs '+r.needs.filter(id=>!g.done(room(id))).map(id=>room(id).title).join(' + ');
     return `<button data-do="travel" data-id="${r.id}" ${g.open(r)?'':'disabled'} class="${r===g.here?'here':''}">
       ${scene(r,state,true)}<div><small>${r===g.here?'You are here':g.done(r)?'Complete':g.open(r)?'Open':'Locked'}</small><strong>${r.title}</strong><span>${status}</span></div></button>`;
@@ -194,10 +195,10 @@ function hint(){
     (d?button('steps','Show me the steps'):'')+(d&&d.hint<3?button('hint','Next hint','wide primary'):button('close','Back to work','wide primary')));
 }
 function settings(){
-  modal('Game settings',button('motion',state.motion?'Pause motion':'Enable motion')+button('labels',state.labels?'Hide object names':'Show object names')+
-    button('replay',icon('play')+' Replay opening')+
-    '<article><strong>Play on iPhone or iPad</strong><p>In Safari, tap Share, then Add to Home Screen. Launch online once for offline play. Progress stays in this browser or installed app.</p></article>'+
-    button('restart','New adventure','wide danger'));
+  modal('Game settings',button('replay',icon('play')+' Replay opening')+
+    button('restart','Reset progress','wide danger')+
+    button('motion',state.motion?'Pause motion':'Enable motion')+button('labels',state.labels?'Hide object names':'Show object names')+
+    '<article><strong>Play on iPhone or iPad</strong><p>In Safari, tap Share, then Add to Home Screen. Launch online once for offline play. Progress stays in this browser or installed app.</p></article>');
 }
 function chart(index){
   const [x,y,title,math,explain]=[
@@ -248,7 +249,10 @@ document.addEventListener('click',e=>{
     case 'settings':return settings();
     case 'motion':case 'labels':state[a]=!state[a];render();return settings();
     case 'replay':return opening();
-    case 'restart':return modal('Start over?','<p>This replaces your Glass Sea progress on this device. Your other MERIDIAN saves are separate.</p>'+button('close','Keep my progress','wide primary')+button('reset','Replace save and restart','wide danger'));
+    case 'restart':
+      modal('Reset progress?','<p>This permanently erases your save for <strong>The Glass Sea</strong> in this browser or app. Your settings and other saves stay the same.</p>'+
+        button('close','Keep my progress','wide primary')+button('reset','Reset and restart','wide danger'));
+      return $('#content [data-do=close]').focus({preventScroll:true});
     case 'reset':sheet.close();state={...fresh(),motion:state.motion,labels:state.labels};save();return start();
     case 'close':return sheet.close();
   }
