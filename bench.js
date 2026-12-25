@@ -1,4 +1,4 @@
-import { clamp } from './mission.js';
+import { clamp } from './mission.js?v=3';
 
 const minus = n => String(n).replace('-','−');
 const term = (n,v) => Math.abs(n)===1 ? v : Math.abs(n)+v;
@@ -25,9 +25,9 @@ export function answer(r) {
 export function report(r,d) {
   const [a,b]=matches(r,d);
   if (a && b) return '';
-  if (d.x!==d.y && matches(r,{x:d.y,y:d.x}).every(Boolean)) return 'The values are swapped. Try switching x and y.';
-  if (a||b) return 'Only '+(a?'A':'B')+' matches. Keep the same pair for both readings. Try '+(r.mode==='graph'?'the crossing.':'Pip’s steps.');
-  return 'Neither reading matches yet. Check the numbers beside A and B, or ask Pip.';
+  if (d.x!==d.y && matches(r,{x:d.y,y:d.x}).every(Boolean)) return 'You found the right numbers. Swap x and y.';
+  if (a||b) return 'Only '+(a?'A':'B')+' matches. Try '+(r.mode==='graph'?'the point where the lines cross.':'Show me the steps.');
+  return 'Neither row matches yet. ≠ means “not equal”. Try new numbers or tap Ask Pip.';
 }
 export function proof(r,d) {
   return r.rows.map(([a,b,c],i)=>{
@@ -76,10 +76,10 @@ function algebra(r,d) {
   const a=scaled(A,d.a), b=scaled(B,d.b), an=named(d.a,'A'), bn=named(d.b,'B');
   const ops=[['sum',an+' + '+bn,1,1],['ab',an+' − '+bn,1,-1],['ba',bn+' − '+an,-1,1]];
   const op=ops.find(o=>o[0]===d.op);
-  let result=r.mode==='scale'?'Multiply a row, then cancel a letter.':'Add or subtract the rows to cancel one letter.';
+  let result=r.mode==='scale'?'Multiply a row. Then add or subtract to leave one letter.':'Add or subtract A and B to leave just x or just y.';
   if (op) {
     const row=a.map((v,i)=>op[2]*v+op[3]*b[i]);
-    result=row[0]&&row[1] ? colour(plain(row))+'<br>Both letters remain. Try another move.' : isolate(row);
+    result=row[0]&&row[1] ? colour(plain(row))+'<br>Both letters are still here. Try a different button.' : isolate(row);
   }
   const scale=r.mode==='scale' ? [a,b].map((row,i)=>{
     const id='ab'[i];
@@ -111,7 +111,7 @@ function live(r,d,i) {
 }
 export function board(r,d) {
   const rows=r.rows.map((row,i)=>`<div class="row"><strong>${'AB'[i]}</strong><span>${colour(equation(r,i))}</span><output id="live${i}"></output></div>`).join('');
-  return `<div class="bench"><div class="tabs"><small>${d.graph?'Find the crossing':r.mode==='sub'?'Substitution':'Elimination'}</small>
+  return `<div class="bench"><div class="tabs"><small>${d.graph?'Find the crossing':r.mode==='sub'?'Replace a letter':'Find x or y'}</small>
     ${r.mode==='graph'?'':action('graph',d.graph?'Use algebra':'See graph')}</div>${rows}
     <div id="scratch">${d.graph?graph(r):algebra(r,d)}</div></div>`;
 }
@@ -145,7 +145,7 @@ export function mount(r,d,save) {
     }
     const feedback=get('#feedback');
     feedback.className='';
-    feedback.textContent=matches(r,d).every(Boolean)?'Both readings match!':'';
+    feedback.textContent=matches(r,d).every(Boolean)?'Both rows match!':'';
     save();
   }
   function draw(){

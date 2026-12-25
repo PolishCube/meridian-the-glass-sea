@@ -1,8 +1,9 @@
-import { rooms, ending } from './story.js';
-import { key, load, fresh, route, systemList, room, part, source } from './mission.js';
-import { $, icon, portrait, intro, filmAction } from './film.js';
-import { scene, filmArt } from './scenes.js';
-import { controls, mount, report, draft, answer, proof, equation, graph } from './bench.js';
+import {startAudio, setMuted, cue} from './audio.js?v=3';
+import { rooms, ending } from './story.js?v=3';
+import { key, load, fresh, route, systemList, room, part, source } from './mission.js?v=3';
+import { $, icon, portrait, intro, filmAction } from './film.js?v=3';
+import { scene, filmArt } from './scenes.js?v=3';
+import { controls, mount, report, draft, answer, proof, equation, graph } from './bench.js?v=3';
 
 let state=load(), selected='',held='',working=false,step=0,notice='',practice=null;
 const sheet=$('#sheet');
@@ -54,13 +55,13 @@ function render(){
     const item=source(r),done=g.done(r);
     let speaker=r.speaker, line=done?r.result:r.line;
     if(r.friend&&!done&&g.found(part(r.part))) line=r.id==='post'
-      ? 'You found my coil! Fit it here and I can listen for the calf’s family.'
-      : 'That’s Grandad’s key! Pass it over and I’ll show you his chart of the winter crossing.';
+      ? 'You found my coil! Fit it here and I can listen for the baby whale’s family.'
+      : 'That’s Grandad’s key! Pass it over and I’ll show you his map of the winter crossing.';
     if (notice) {speaker='Pip';line=notice;}
     if (selected==='lumen'){speaker='Lumen';line=done?'Two green flashes. Lumen has marked this site on your map.':'Lumen sweeps a gold beam across the next thing to try.';}
     const face=speaker==='Pip'&&done?'pip-happy':speaker==='Tess'&&r.id==='post'&&!done?'tess-worried':speaker.toLowerCase();
-    $('#radio').innerHTML=portrait(face)+`<div><b>${speaker}</b><small>${({Nia:'Aster School',Tess:'Relay rover',Pip:'Maintenance drone',Lumen:'Scout'})[speaker]}</small><p>${line}</p></div>`;
-    let kind=done?'Complete':'Objective',title=done?r.title+' restored':r.goal,text=n.guide;
+    $('#radio').innerHTML=portrait(face)+`<div><b>${speaker}</b><small>${({Nia:'Aster School',Tess:'Radio rover',Pip:'Helper robot',Lumen:'Scout'})[speaker]}</small><p>${line}</p></div>`;
+    let kind=done?'Complete':'Goal',title=done?r.title+' restored':r.goal,text=n.guide;
     if (done && r.friend) title=r.friend+' is ready';
     if (g.complete && r.id==='crossing') {kind='Mission complete';title='Home together';}
     if (selected==='clue') {kind='Discovery';[title,text]=r.clue;}
@@ -69,7 +70,7 @@ function render(){
       title=item.name;text=g.found(item)?n.guide:item.detail;
     }
     if (selected==='lumen') {kind='Scout report';title='Lumen';}
-    if (selected==='station'&&!done) {kind=r.friend?'Crew':'Mechanism';title=r.friend||r.device;}
+    if (selected==='station'&&!done) {kind=r.friend?'Crew':'Equipment';title=r.friend||r.device;}
     if (held) {kind='In hand';title=part(held).name;text=part(held).detail;}
     const solved=done&&r.rows&&!selected&&!held;
     const bypass=selected==='clue'||held;
@@ -92,15 +93,17 @@ function render(){
 
 function travel(id){
   if(!room(id)||!route(state).open(room(id))) return;
+  if(id!==state.here) cue('travel');
   clear();state.here=id;render();
 }
 function fit(){
   const g=route(state),r=g.here;
   if(!g.inventory.some(i=>i.id===r.part)) return;
+  cue('tool');
   add(state.used,r.part);
   if(r.friend) add(state.done,r.id);
   clear();
-  if(r.rows) notice='The lamps have power. Now find one pair of settings that works for A and B.';
+  if(r.rows) notice='The lamps have power. Find an x and a y that make both equations true.';
   render();
 }
 function inspect(id) {
@@ -108,7 +111,8 @@ function inspect(id) {
   if(!places(g).some(s=>s[0]===id)) return;
   if (held) {
     if(id==='station'&&held===r.part) return fit();
-    notice='That doesn’t fit here. You can put it away or use the suggested action.';
+    cue('retry');
+    notice='That doesn’t fit here. Tap Put away or try the large button.';
     return render();
   }
   notice='';selected=id;
@@ -116,6 +120,7 @@ function inspect(id) {
     if(r.part && !g.used(r) && g.found(part(r.part))) return fit();
     if(r.rows && (!r.part||g.used(r))) {clear();working=true;}
   }
+  cue('inspect');
   if(id==='clue') add(state.seen,r.id);
   render();
 }
@@ -125,6 +130,7 @@ function follow() {
     case 'case':return inspect('case');
     case 'take':{
       const item=source(g.here);
+      cue('tool');
       add(state.found,item.id);clear();notice=item.name+' added to your kit.';return render();
     }
     case 'fit':return fit();
@@ -141,8 +147,10 @@ function submit(){
   if(!working) return;
   const r=current(),d=plan(),error=report(r,d);
   if(error) {
+    cue('retry');
     $('#feedback').className='error';$('#feedback').textContent=error;return;
   }
+  cue('restored');
   const review=!!practice;
   add(state.done,r.id);clear();render();
   if(review) return modal('Both readings match',`<pre>${proof(r,d)}</pre>${button('close','Back to site','wide primary')}`);
@@ -155,7 +163,7 @@ function modal(title,html){
 }
 function map(){
   const g=route(state);
-  modal('Sea map',`<div class="controls"><p>Clear the forest and the mill in either order.</p>${button('restart','Reset progress','danger')}</div>
+  modal('Sea map',`<div class="controls"><p>You can start with the forest or the mill.</p>${button('restart','Reset progress','danger')}</div>
     <div class="map">${rooms.map(r=>{
     const status=g.done(r)?'Restored':g.open(r)?r.goal:'Needs '+r.needs.filter(id=>!g.done(room(id))).map(id=>room(id).title).join(' + ');
     return `<button data-do="travel" data-id="${r.id}" ${g.open(r)?'':'disabled'} class="${r===g.here?'here':''}">
@@ -183,7 +191,7 @@ function steps(i) {
   const r=current();
   step=i;
   const [x,y]=answer(r);
-  const [math,text]=r.hints[i]||[proof(r,{x,y}),`The same pair, x = ${x} and y = ${y}, works in both original equations.`];
+  const [math,text]=r.hints[i]||[proof(r,{x,y}),`Try x = ${x} and y = ${y} in both rows. Both sides of each equation now match.`];
   modal('Pip’s sketchbook',`<small>${r.title} · Step ${i+1} of 4</small><p class="example">${equation(r,0)} &nbsp; &nbsp; ${equation(r,1)}</p><pre>${math}</pre><p>${text}</p>
     <div class="controls">${i?button('earlier','Back',''):''}${i===3?button('close','Try it','primary'):button('later',i===2?'Check both':'Next step'+icon('arrow'),'primary')}</div>`);
 }
@@ -194,17 +202,42 @@ function hint(){
   modal('Ask Pip',`<div class="tip">${portrait('pip')}<p>${text}</p></div>`+
     (d?button('steps','Show me the steps'):'')+(d&&d.hint<3?button('hint','Next hint','wide primary'):button('close','Back to work','wide primary')));
 }
+function soundControls() {
+  const label = state.muted ? 'Unmute sound' : 'Mute sound';
+  const symbol = icon(state.muted ? 'mute' : 'volume');
+  const opening = $('#opening [data-do=sound]');
+  opening.innerHTML = symbol + '<span>' + label + '</span>';
+  opening.setAttribute('aria-label',label);
+  const control = $('#content [data-do=sound]');
+  if (control) {
+    control.innerHTML = symbol + label;
+    $('[data-do=test-sound]').disabled = state.muted;
+    $('#soundStatus').textContent = '';
+  }
+}
+async function testSound() {
+  const status = $('#soundStatus');
+  status.textContent = 'Listen for a sonar ping. If you hear nothing, check your volume and headphones.';
+  const played = await cue('restored');
+  if (!played && !state.muted && !document.hidden) {
+    status.textContent = 'Sound didn’t start. Tap Test sound to try again.';
+  }
+}
 function settings(){
   modal('Game settings',button('replay',icon('play')+' Replay opening')+
     button('restart','Reset progress','wide danger')+
-    button('motion',state.motion?'Pause motion':'Enable motion')+button('labels',state.labels?'Hide object names':'Show object names')+
-    '<article><strong>Play on iPhone or iPad</strong><p>In Safari, tap Share, then Add to Home Screen. Launch online once for offline play. Progress stays in this browser or installed app.</p></article>');
+    `<div class="soundControls">${button('sound','','')}${button('test-sound',icon('play')+' Test sound','')}</div>
+    <p id="soundStatus" role="status"></p>`+
+    button('motion',state.motion?'Pause motion':'Turn on motion')+button('labels',state.labels?'Hide object names':'Show object names')+
+    button('update','Check for updates')+
+    '<article><strong>Play on iPhone or iPad</strong><p>In Safari, tap Share, then Add to Home Screen. Open the game once while online. You can then play offline. This browser or app saves your progress.</p></article>');
+  soundControls();
 }
 function chart(index){
   const [x,y,title,math,explain]=[
-    [3,6,'The calf’s path','A    x + y = 9     ✓','Go 3 across and 6 up. The calf passes here because 3 + 6 = 9. Her mum’s dashed path misses this point.'],
-    [6,1,'Her mum’s path','B    y = x − 5     ✓','At (6, 1), her mum passes by because 1 = 6 − 5. The calf misses this spot because 6 + 1 is only 7.'],
-    [7,2,'One pair for both paths','A    7 + 2 = 9     ✓\nB    2 = 7 − 5     ✓','At (7, 2), both whales reach the beacon. That’s what solving simultaneous equations means. The same values of x and y make both equations true.']
+    [3,6,'The calf’s path','A    x + y = 9     ✓','Go 3 across and 6 up. The calf passes here because 3 + 6 = 9. Her mum’s path is the dashed line. It misses this point.'],
+    [6,1,'Her mum’s path','B    y = x − 5     ✓','Go 6 across and 1 up. Her mum swims here because 1 = 6 − 5. The calf misses this spot because 6 + 1 is only 7.'],
+    [7,2,'One pair for both paths','A    7 + 2 = 9     ✓\nB    2 = 7 − 5     ✓','At (7, 2), both whales reach the beacon. Both equations work with the same x and y. That’s how you solve simultaneous equations.']
   ][index];
   modal('Nia’s chart',`<small>${index+1} of 3 · ${title}</small>${graph(room('crossing'),{x,y})}
     <pre>${math}</pre><p>${explain}</p><div class="controls">${index?button('chart','Back','',index-1):''}
@@ -217,16 +250,29 @@ function opening(){
   sheet.close();
   intro(state.motion,()=>{state.intro=true;render();});
 }
-function start(){
+function start() {
+  setMuted(state.muted);
+  soundControls();
   clear();
   if(!state.intro) opening();
   else { $('main').hidden=false;render(); }
 }
 document.addEventListener('click',e=>{
+  const sound = e.target.closest('[data-do=sound]');
+  if (sound) {
+    state.muted = !state.muted;
+    setMuted(state.muted);
+    soundControls();
+    save();
+    if (!state.muted) { startAudio(); cue('restored'); }
+    return;
+  }
+  startAudio();
+  if (e.target.closest('[data-op],[data-dial],#scene #plot')) cue('inspect');
   const el=e.target.closest('button[data-do]');
   if(!el || el.disabled) return;
   const {do:a,id}=el.dataset;
-  if(!$('#opening').hidden) return filmAction(a);
+  if (!$('#opening').hidden) { cue('inspect'); return filmAction(a); }
   switch(a) {
     case 'spot':sheet.close();return inspect(id);
     case 'next':return follow();
@@ -246,19 +292,22 @@ document.addEventListener('click',e=>{
     case 'steps':return steps(0);
     case 'later':return steps(step+1);
     case 'earlier':return steps(step-1);
-    case 'settings':return settings();
+    case 'settings': return settings();
+    case 'test-sound': return testSound();
+    case 'update': return location.assign('./update.html');
     case 'motion':case 'labels':state[a]=!state[a];render();return settings();
     case 'replay':return opening();
     case 'restart':
-      modal('Reset progress?','<p>This permanently erases your save for <strong>The Glass Sea</strong> in this browser or app. Your settings and other saves stay the same.</p>'+
+      modal('Reset progress?','<p>This will erase your progress in <strong>The Glass Sea</strong> on this device. You can’t undo this. Your settings and other saves stay the same.</p>'+
         button('close','Keep my progress','wide primary')+button('reset','Reset and restart','wide danger'));
       return $('#content [data-do=close]').focus({preventScroll:true});
-    case 'reset':sheet.close();state={...fresh(),motion:state.motion,labels:state.labels};save();return start();
+    case 'reset':sheet.close();state={...fresh(),motion:state.motion,labels:state.labels,muted:state.muted};save();return start();
     case 'close':return sheet.close();
   }
 });
 document.addEventListener('keydown',e=>{
   if(sheet.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey) return;
+  if (!e.target.closest('[data-do=sound]')) startAudio();
   if(!$('#opening').hidden){
     const a={Escape:'skip',ArrowLeft:'prev',ArrowRight:'advance'}[e.key];
     if(a){e.preventDefault();filmAction(a);}
@@ -273,7 +322,19 @@ document.addEventListener('keydown',e=>{
   if(fn) fn();
 });
 start();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{
-  $('#warning').hidden=false;
-  $('#warning').textContent='Offline setup failed. Stay connected and reload to try again.';
-});
+if ('serviceWorker' in navigator) {
+  // Refresh an older page at launch, without interrupting a turn already in progress.
+  if (navigator.serviceWorker.controller) {
+    const refresh = () => {
+      if ($('#warning').hidden) location.reload();
+    };
+    const keepPlaying = () => navigator.serviceWorker.removeEventListener('controllerchange',refresh);
+    navigator.serviceWorker.addEventListener('controllerchange',refresh,{once:true});
+    document.addEventListener('pointerdown',keepPlaying,{once:true});
+    document.addEventListener('keydown',keepPlaying,{once:true});
+  }
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(() => {
+    $('#warning').hidden=false;
+    $('#warning').textContent='We couldn’t save the game for offline play. Stay online and reload to try again.';
+  });
+}

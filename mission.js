@@ -1,4 +1,4 @@
-import { rooms, items } from './story.js';
+import { rooms, items } from './story.js?v=3';
 export const key = 'meridian.glass-sea.v1';
 export const room = id => rooms.find(r=>r.id===id);
 export const systemList = rooms.filter(r=>r.rows);
@@ -6,7 +6,7 @@ export const part = id => items.find(i=>i.id===id);
 export const source = r => items.find(i=>i.from===r.id);
 export const clamp = v => Number.isInteger(v) ? Math.max(0,Math.min(10,v)) : 0;
 export function fresh(){
-  return {here:'pier', done:[], seen:[], found:[], used:[], drafts:{}, intro:false, labels:true,
+  return {here:'pier', done:[], seen:[], found:[], used:[], drafts:{}, intro:false, labels:true, muted:false,
     motion:!matchMedia('(prefers-reduced-motion: reduce)').matches};
 }
 export function load(){
@@ -14,7 +14,7 @@ export function load(){
   try {
     const data=JSON.parse(localStorage.getItem(key));
     if (!data || !['done','seen','found','used'].every(k=>Array.isArray(data[k]))) return s;
-    for (const k of ['intro','motion','labels']) if (typeof data[k]==='boolean') s[k]=data[k];
+    for (const k of ['intro','motion','labels','muted']) if (typeof data[k]==='boolean') s[k]=data[k];
     for (const i of items) {
       if (data.found.includes(i.id)) s.found.push(i.id);
       if (s.found.includes(i.id) && data.used.includes(i.id)) s.used.push(i.id);
@@ -46,12 +46,12 @@ export function route(state){
     const r=here, item=source(r), want=part(r.part);
     const pickup = () => selected==='case'
       ? {action:'take',spot:'case',label:'Take '+item.name.toLowerCase(),guide:item.detail}
-      : {action:'case',spot:'case',label:'Inspect orange case',guide:'Check the orange case for the '+item.name.toLowerCase()+'.'};
+      : {action:'case',spot:'case',label:'Check orange case',guide:'Check the orange case for the '+item.name.toLowerCase()+'.'};
     if (held && (r.part!==held || used(r))) {
       const dest=rooms.find(d=>d.part===held);
       return go(dest.id,part(held).detail);
     }
-    if (complete) return {action:'end',label:'Replay the ending',guide:'Visit any site on the map to try its puzzle again.'};
+    if (complete) return {action:'end',label:'Replay the ending',guide:'Choose a place on the map to try a puzzle again.'};
     if (item && available(r) && !found(item) && (selected==='case'||done(r))) return pickup();
     if (!done(r)) {
       if (want && !used(r)) {

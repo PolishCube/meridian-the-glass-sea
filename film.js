@@ -1,13 +1,13 @@
-import {filmArt} from './scenes.js';
+import {filmArt} from './scenes.js?v=3';
 
 export const $=s=>document.querySelector(s);
 export const icon=id=>`<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
 export const portrait=id=>`<img src="./art/${id}.webp" alt="" draggable="false">`;
 const shots=[
-  ['Nia','Moon Pier  /  Aster','The night our first pear tree flowered, Grandad took me down to the ice. He wanted to show me the stars beneath our feet.'],
-  ['Tess','Listening Post','Hang on, Nia. I’ve got a call coming through the ice. One short pulse, one long one. And a much smaller voice calling back.'],
-  ['Nia','Below the ice','A baby glass whale! She’s following her mum’s call, but the ice has closed between them. She keeps coming back to the pier.'],
-  ['Pip','Meridian  /  Rescue team','Let’s light a path. Each machine takes two settings, x and y. We need one pair that works for both readings. I’ll help you find it.']
+  ['Nia','Moon Pier  /  Aster','Our pear tree had its first flowers. That night Grandad took me to the ice to see the stars under our feet.'],
+  ['Tess','Listening Post','Listen, Nia! I hear a call through the ice. One short sound, then a long one. A tiny voice calls back.'],
+  ['Nia','Below the ice','A baby glass whale! We call a baby whale a calf. She can hear her mum, but the ice has split them up.'],
+  ['Pip','Meridian  /  Rescue team','Let’s guide her home. Each machine has two settings, x and y. Find two numbers that work in both rows. I’ll help you.']
 ];
 let at,elapsed,last,frame,paused,finish;
 const host=$('#opening');

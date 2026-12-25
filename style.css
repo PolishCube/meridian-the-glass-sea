@@ -168,6 +168,12 @@ article small,.map small,.equation{color:var(--mint)}
 }
 /* Opening film. Original ship, crew and scenery are separate animation layers. */
 #opening{min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-top,0px));display:flex;flex-direction:column;justify-content:center;background:#071328}
+.soundControls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.soundControls button{flex:1 0 auto}
+#soundStatus:not(:empty){margin-top:10px;font-size:15px}
+#opening [data-do=sound]{margin-left:auto}
+@media(max-width:540px){#opening [data-do=sound] span{display:none}}
+@media(max-width:370px){#opening [data-do=skip] .i{display:none}}
 #opening header{padding:12px var(--pad)}
 #opening header button{border:none;color:#d3e3f6;font-size:14px}
 #screen{overflow:hidden;position:relative;isolation:isolate;flex:1 0 auto;min-height:285px;max-height:655px;container-type:inline-size;background:#101c45 url(art/sky.webp) center/cover}
